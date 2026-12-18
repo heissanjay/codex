@@ -431,7 +431,6 @@ use crate::render::Insets;
 use crate::render::RectExt;
 use crate::render::renderable::Renderable;
 use crate::slash_command::SlashCommand;
-use crate::style::draft_prompt_style;
 use codex_protocol::ThreadId;
 use codex_protocol::user_input::ByteRange;
 use codex_protocol::user_input::MAX_USER_INPUT_TEXT_CHARS;
@@ -4884,18 +4883,13 @@ impl ChatComposer {
             selection.register(status.intersection(buf.area), changed);
             selection.register(footer_rect.intersection(buf.area), changed);
         }
-        let style = draft_prompt_style();
-        let mut block = Block::default().style(style);
-        // Mark the padding without guessing a fill that could hide the terminal's cursor.
-        if style.bg.is_none() && !textarea_rect.is_empty() {
+        if !textarea_rect.is_empty() {
             let gray = crate::terminal_palette::best_color((128, 128, 128));
-            if gray != Color::Reset {
-                block = block
-                    .borders(Borders::TOP | Borders::BOTTOM)
-                    .border_style(gray);
-            }
+            Block::default()
+                .borders(Borders::TOP | Borders::BOTTOM)
+                .border_style(gray)
+                .render(composer_rect, buf);
         }
-        block.render(composer_rect, buf);
         if let Some(previews) = options.image_previews {
             previews.render(
                 thumbnails,
@@ -4917,7 +4911,6 @@ impl ChatComposer {
                     .skip(first)
                     .collect::<Vec<_>>(),
             )
-            .style(style)
             .render(remote_images_rect, buf);
         }
         if !textarea_rect.is_empty() {

@@ -1,0 +1,27 @@
+name: Custom Windows build
+
+on:
+  push:
+    branches: [codex-prompt-ui]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build Codex
+        working-directory: codex-rs
+        env:
+          CARGO_PROFILE_DEV_DEBUG: "0"
+        run: cargo build --locked -p codex-cli --bin codex
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: codex-windows-x64
+          path: codex-rs/target/debug/codex.exe
+          if-no-files-found: error

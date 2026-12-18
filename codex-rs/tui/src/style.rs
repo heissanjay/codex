@@ -108,7 +108,7 @@ pub(crate) fn shortcut_hud_style() -> Style {
     })
 }
 
-/// Submitted prompts use a lighter fill than the editable composer in either theme.
+/// Submitted prompts use a theme-aware fill.
 pub(crate) fn history_prompt_style() -> Style {
     let Some(background) = default_bg() else {
         return history_prompt_fallback(effective_stdout_color_level());
